@@ -1,0 +1,188 @@
+<root>
+    <BehaviorTree ID="bt_trash_patrol">
+    <!-- 巡回しながら箱を探し、見つけたら止まって拾い、同じ色のゴミ箱に入れる。これを num_success 回繰り返す -->
+    <Repeat name="boxes" num_success="[3]">
+        <Sequence name="one_box">
+            <Selector name="patrol">
+                <Sequence name="leg1">
+                    <SetDestination name="set_wp1" value="[(1.5, -0.4, 0)]"/> <!-- TODO: sim_house の通路で検証した仮の巡回点。マップが届いたら差し替える -->
+                    <Parallel name="move_and_look1" policy="SuccessOnOne">
+                        <!-- 何も見つけずに着いたら FAILURE にして、Selector に次の巡回点へ進ませる -->
+                        <SuccessIsFailure name="arrived1">
+                            <GoToPose name="go_wp1"/>
+                        </SuccessIsFailure>
+                        <!-- Watch は1回見えないとすぐ FAILURE になるので、着くまで見直し続ける -->
+                        <Retry name="keep_looking1" num_failures="[100000]">
+                            <Selector name="any_color1">
+                                <Sequence name="see_red1">
+                                    <SetDetector name="det_red1" func_name="my_dtcs.d_red" id="None"/>
+                                    <Watch name="watch_red1"/>
+                                    <NotBin name="notbin_red1"/>
+                                    <SetBlackboard name="found_red1" key="found_color" value="red"/>
+                                </Sequence>
+                                <Sequence name="see_green1">
+                                    <SetDetector name="det_green1" func_name="my_dtcs.d_green" id="None"/>
+                                    <Watch name="watch_green1"/>
+                                    <NotBin name="notbin_green1"/>
+                                    <SetBlackboard name="found_green1" key="found_color" value="green"/>
+                                </Sequence>
+                                <Sequence name="see_blue1">
+                                    <SetDetector name="det_blue1" func_name="my_dtcs.d_blue" id="None"/>
+                                    <Watch name="watch_blue1"/>
+                                    <NotBin name="notbin_blue1"/>
+                                    <SetBlackboard name="found_blue1" key="found_color" value="blue"/>
+                                </Sequence>
+                            </Selector>
+                        </Retry>
+                    </Parallel>
+                </Sequence>
+                <Sequence name="leg2">
+                    <SetDestination name="set_wp2" value="[(3.0, -0.4, 0)]"/> <!-- TODO: sim_house の通路で検証した仮の巡回点。マップが届いたら差し替える -->
+                    <Parallel name="move_and_look2" policy="SuccessOnOne">
+                        <SuccessIsFailure name="arrived2">
+                            <GoToPose name="go_wp2"/>
+                        </SuccessIsFailure>
+                        <Retry name="keep_looking2" num_failures="[100000]">
+                            <Selector name="any_color2">
+                                <Sequence name="see_red2">
+                                    <SetDetector name="det_red2" func_name="my_dtcs.d_red" id="None"/>
+                                    <Watch name="watch_red2"/>
+                                    <NotBin name="notbin_red2"/>
+                                    <SetBlackboard name="found_red2" key="found_color" value="red"/>
+                                </Sequence>
+                                <Sequence name="see_green2">
+                                    <SetDetector name="det_green2" func_name="my_dtcs.d_green" id="None"/>
+                                    <Watch name="watch_green2"/>
+                                    <NotBin name="notbin_green2"/>
+                                    <SetBlackboard name="found_green2" key="found_color" value="green"/>
+                                </Sequence>
+                                <Sequence name="see_blue2">
+                                    <SetDetector name="det_blue2" func_name="my_dtcs.d_blue" id="None"/>
+                                    <Watch name="watch_blue2"/>
+                                    <NotBin name="notbin_blue2"/>
+                                    <SetBlackboard name="found_blue2" key="found_color" value="blue"/>
+                                </Sequence>
+                            </Selector>
+                        </Retry>
+                    </Parallel>
+                </Sequence>
+                <Sequence name="leg3">
+                    <SetDestination name="set_wp3" value="[(4.5, -0.4, 0)]"/> <!-- TODO: sim_house の通路で検証した仮の巡回点。マップが届いたら差し替える -->
+                    <Parallel name="move_and_look3" policy="SuccessOnOne">
+                        <SuccessIsFailure name="arrived3">
+                            <GoToPose name="go_wp3"/>
+                        </SuccessIsFailure>
+                        <Retry name="keep_looking3" num_failures="[100000]">
+                            <Selector name="any_color3">
+                                <Sequence name="see_red3">
+                                    <SetDetector name="det_red3" func_name="my_dtcs.d_red" id="None"/>
+                                    <Watch name="watch_red3"/>
+                                    <NotBin name="notbin_red3"/>
+                                    <SetBlackboard name="found_red3" key="found_color" value="red"/>
+                                </Sequence>
+                                <Sequence name="see_green3">
+                                    <SetDetector name="det_green3" func_name="my_dtcs.d_green" id="None"/>
+                                    <Watch name="watch_green3"/>
+                                    <NotBin name="notbin_green3"/>
+                                    <SetBlackboard name="found_green3" key="found_color" value="green"/>
+                                </Sequence>
+                                <Sequence name="see_blue3">
+                                    <SetDetector name="det_blue3" func_name="my_dtcs.d_blue" id="None"/>
+                                    <Watch name="watch_blue3"/>
+                                    <NotBin name="notbin_blue3"/>
+                                    <SetBlackboard name="found_blue3" key="found_color" value="blue"/>
+                                </Sequence>
+                            </Selector>
+                        </Retry>
+                    </Parallel>
+                </Sequence>
+            </Selector>
+            <!-- Parallel が GoToPose を止めても Nav2 のゴールは残るので、止まらせる -->
+            <StopNav name="stop_nav"/>
+            <!-- 移動中に測った位置はぶれるので、止まってから色ごとに見直して拾う -->
+            <Selector name="pick_and_drop">
+                <Sequence name="red">
+                    <SetDetector name="det_red" func_name="my_dtcs.d_red" id="None"/>
+                    <Watch name="watch_red"/>
+                    <NotBin name="notbin_red"/>
+                    <!-- GetObjFront は向きを地図の原点基準で決めるので、巡回で止まった場所から箱を向く SetObjApproach を使う -->
+                    <SetObjApproach name="approach_red"/>
+                    <GoToPose name="move_to_red"/>
+                    <ReachObj name="reach_red"/>
+                    <!-- ここから先は bt_catch.xml と同じ。ObjectLocation は表示だけで、箱が見えないと止まるので外した -->
+                    <Open name="open_red"/>
+                    <Pick name="pick_red"/>
+                    <Shift name="shift_red" target="[0.15]"/>
+                    <Sleep name="sleep_red" time="[3]"/>
+                    <Fit2 name="fit2_red" distance="[0.15]"/>
+                    <Close name="close_red"/>
+                    <PickUp name="pick_up_red"/>
+                    <ArmHome name="home_red"/>
+                    <SetBinDestination name="bin_red" color="red"/>
+                    <GoToPose name="go_bin_red"/>
+                    <!-- Nav2 の到着誤差は ±25cm あるので、ゴミ箱の色を見ながら約28cm手前まで寄り直す -->
+                    <ReachObj name="reach_bin_red"/>
+                    <!-- 腕を上げてから前に出る。寄ってから上げると縁に当たる -->
+                    <ArmDrop name="raise_red"/>
+                    <DriveStraight name="into_bin_red" distance="[0.18]"/>
+                    <Open name="release_red"/>
+                    <Sleep name="wait_drop_red" time="[1]"/>
+                    <!-- 腕を下ろす前に下がる。その場で下ろすと縁に当たる -->
+                    <DriveStraight name="back_red" distance="[-0.18]"/>
+                    <ArmHome name="end_red"/>
+                </Sequence>
+                <Sequence name="green">
+                    <SetDetector name="det_green" func_name="my_dtcs.d_green" id="None"/>
+                    <Watch name="watch_green"/>
+                    <NotBin name="notbin_green"/>
+                    <SetObjApproach name="approach_green"/>
+                    <GoToPose name="move_to_green"/>
+                    <ReachObj name="reach_green"/>
+                    <Open name="open_green"/>
+                    <Pick name="pick_green"/>
+                    <Shift name="shift_green" target="[0.15]"/>
+                    <Sleep name="sleep_green" time="[3]"/>
+                    <Fit2 name="fit2_green" distance="[0.15]"/>
+                    <Close name="close_green"/>
+                    <PickUp name="pick_up_green"/>
+                    <ArmHome name="home_green"/>
+                    <SetBinDestination name="bin_green" color="green"/>
+                    <GoToPose name="go_bin_green"/>
+                    <ReachObj name="reach_bin_green"/>
+                    <ArmDrop name="raise_green"/>
+                    <DriveStraight name="into_bin_green" distance="[0.18]"/>
+                    <Open name="release_green"/>
+                    <Sleep name="wait_drop_green" time="[1]"/>
+                    <DriveStraight name="back_green" distance="[-0.18]"/>
+                    <ArmHome name="end_green"/>
+                </Sequence>
+                <Sequence name="blue">
+                    <SetDetector name="det_blue" func_name="my_dtcs.d_blue" id="None"/>
+                    <Watch name="watch_blue"/>
+                    <NotBin name="notbin_blue"/>
+                    <SetObjApproach name="approach_blue"/>
+                    <GoToPose name="move_to_blue"/>
+                    <ReachObj name="reach_blue"/>
+                    <Open name="open_blue"/>
+                    <Pick name="pick_blue"/>
+                    <Shift name="shift_blue" target="[0.15]"/>
+                    <Sleep name="sleep_blue" time="[3]"/>
+                    <Fit2 name="fit2_blue" distance="[0.15]"/>
+                    <Close name="close_blue"/>
+                    <PickUp name="pick_up_blue"/>
+                    <ArmHome name="home_blue"/>
+                    <SetBinDestination name="bin_blue" color="blue"/>
+                    <GoToPose name="go_bin_blue"/>
+                    <ReachObj name="reach_bin_blue"/>
+                    <ArmDrop name="raise_blue"/>
+                    <DriveStraight name="into_bin_blue" distance="[0.18]"/>
+                    <Open name="release_blue"/>
+                    <Sleep name="wait_drop_blue" time="[1]"/>
+                    <DriveStraight name="back_blue" distance="[-0.18]"/>
+                    <ArmHome name="end_blue"/>
+                </Sequence>
+            </Selector>
+        </Sequence>
+    </Repeat>
+    </BehaviorTree>
+</root>

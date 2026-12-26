@@ -1,0 +1,20 @@
+<root>
+    <BehaviorTree ID="test_drop">
+    <!-- 赤のゴミ箱まで行き、つかんでいる物を落とす。何もつかんでいなくても、ゴミ箱への寄り方と腕の動きは確かめられる -->
+    <Sequence name="main">
+        <SetDetector name="det_red" func_name="my_dtcs.d_red" id="None"/>
+        <SetBinDestination name="bin_red" color="red"/>
+        <GoToPose name="go_bin_red"/>
+        <!-- Nav2 の到着誤差は ±25cm あるので、ゴミ箱の色を見ながら約28cm手前まで寄り直す -->
+        <ReachObj name="reach_bin_red"/>
+        <!-- 腕を上げてから前に出る。寄ってから上げると縁に当たる -->
+        <ArmDrop name="raise_red"/>
+        <DriveStraight name="into_bin_red" distance="[0.18]"/>
+        <Open name="release_red"/>
+        <Sleep name="wait_drop_red" time="[1]"/>
+        <!-- 腕を下ろす前に下がる。その場で下ろすと縁に当たる -->
+        <DriveStraight name="back_red" distance="[-0.18]"/>
+        <ArmHome name="end_red"/>
+    </Sequence>
+    </BehaviorTree>
+</root>

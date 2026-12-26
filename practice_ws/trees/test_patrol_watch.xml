@@ -1,0 +1,75 @@
+<root>
+    <BehaviorTree ID="test_patrol_watch">
+    <!-- 巡回しながら赤・緑・青を探し、見つけたら止まって色と位置を表示する。どこにも無ければ mission failure -->
+    <Sequence name="main">
+        <Selector name="patrol">
+            <Sequence name="leg1">
+                <SetDestination name="set_wp1" value="[(1.5, -0.4, 0)]"/> <!-- TODO: sim_house の通路で検証した仮の巡回点。マップが届いたら差し替える -->
+                <Parallel name="move_and_look1" policy="SuccessOnOne">
+                    <!-- 何も見つけずに着いたら FAILURE にして、Selector に次の巡回点へ進ませる -->
+                    <SuccessIsFailure name="arrived1">
+                        <GoToPose name="go_wp1"/>
+                    </SuccessIsFailure>
+                    <!-- Watch は1回見えないとすぐ FAILURE になるので、着くまで見直し続ける -->
+                    <Retry name="keep_looking1" num_failures="[100000]">
+                        <Selector name="any_color1">
+                            <Sequence name="see_red1">
+                                <SetDetector name="det_red1" func_name="my_dtcs.d_red" id="None"/>
+                                <Watch name="watch_red1"/>
+                                <NotBin name="notbin_red1"/>
+                                <SetBlackboard name="found_red1" key="found_color" value="red"/>
+                            </Sequence>
+                            <Sequence name="see_green1">
+                                <SetDetector name="det_green1" func_name="my_dtcs.d_green" id="None"/>
+                                <Watch name="watch_green1"/>
+                                <NotBin name="notbin_green1"/>
+                                <SetBlackboard name="found_green1" key="found_color" value="green"/>
+                            </Sequence>
+                            <Sequence name="see_blue1">
+                                <SetDetector name="det_blue1" func_name="my_dtcs.d_blue" id="None"/>
+                                <Watch name="watch_blue1"/>
+                                <NotBin name="notbin_blue1"/>
+                                <SetBlackboard name="found_blue1" key="found_color" value="blue"/>
+                            </Sequence>
+                        </Selector>
+                    </Retry>
+                </Parallel>
+            </Sequence>
+            <Sequence name="leg2">
+                <SetDestination name="set_wp2" value="[(3.0, -0.4, 0)]"/> <!-- TODO: sim_house の通路で検証した仮の巡回点。マップが届いたら差し替える -->
+                <Parallel name="move_and_look2" policy="SuccessOnOne">
+                    <SuccessIsFailure name="arrived2">
+                        <GoToPose name="go_wp2"/>
+                    </SuccessIsFailure>
+                    <Retry name="keep_looking2" num_failures="[100000]">
+                        <Selector name="any_color2">
+                            <Sequence name="see_red2">
+                                <SetDetector name="det_red2" func_name="my_dtcs.d_red" id="None"/>
+                                <Watch name="watch_red2"/>
+                                <NotBin name="notbin_red2"/>
+                                <SetBlackboard name="found_red2" key="found_color" value="red"/>
+                            </Sequence>
+                            <Sequence name="see_green2">
+                                <SetDetector name="det_green2" func_name="my_dtcs.d_green" id="None"/>
+                                <Watch name="watch_green2"/>
+                                <NotBin name="notbin_green2"/>
+                                <SetBlackboard name="found_green2" key="found_color" value="green"/>
+                            </Sequence>
+                            <Sequence name="see_blue2">
+                                <SetDetector name="det_blue2" func_name="my_dtcs.d_blue" id="None"/>
+                                <Watch name="watch_blue2"/>
+                                <NotBin name="notbin_blue2"/>
+                                <SetBlackboard name="found_blue2" key="found_color" value="blue"/>
+                            </Sequence>
+                        </Selector>
+                    </Retry>
+                </Parallel>
+            </Sequence>
+        </Selector>
+        <!-- Parallel が GoToPose を止めても Nav2 のゴールは残るので、止まらせる -->
+        <StopNav name="stop_nav"/>
+        <ShowBlackboard name="show_color" key="found_color"/>
+        <ShowBlackboard name="show_pose" key="target_pose"/>
+    </Sequence>
+    </BehaviorTree>
+</root>
