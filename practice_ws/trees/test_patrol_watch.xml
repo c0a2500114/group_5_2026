@@ -4,70 +4,118 @@
     <Sequence name="main">
         <Selector name="patrol">
             <Sequence name="leg1">
-                <SetDestination name="set_wp1" value="[(1.5, -0.4, 0)]"/> <!-- TODO: sim_house の通路で検証した仮の巡回点。マップが届いたら差し替える -->
-                <Parallel name="move_and_look1" policy="SuccessOnOne">
-                    <!-- 何も見つけずに着いたら FAILURE にして、Selector に次の巡回点へ進ませる -->
-                    <SuccessIsFailure name="arrived1">
-                        <GoToPose name="go_wp1"/>
-                    </SuccessIsFailure>
-                    <!-- Watch は1回見えないとすぐ FAILURE になるので、着くまで見直し続ける -->
-                    <Retry name="keep_looking1" num_failures="[100000]">
-                        <Selector name="any_color1">
-                            <Sequence name="see_red1">
+                <!-- 止まって確かめられなかったら同じ巡回点へ向かい直す。何も見つけずに着いた場合も、その場で2回見直してから次の巡回点へ進む -->
+                <Retry name="retry_leg1" num_failures="[3]">
+                    <Sequence name="move_look_confirm1">
+                        <SetDestination name="set_wp1" value="[(1.5, -0.4, 0)]"/> <!-- TODO: sim_house の通路で検証した仮の巡回点。マップが届いたら差し替える -->
+                        <Parallel name="move_and_look1" policy="SuccessOnOne">
+                            <!-- 何も見つけずに着いたら FAILURE にして、Selector に次の巡回点へ進ませる -->
+                            <SuccessIsFailure name="arrived1">
+                                <GoToPose name="go_wp1"/>
+                            </SuccessIsFailure>
+                            <!-- Spot は1枚見えないと FAILURE になるので、着くまで見直し続ける -->
+                            <Retry name="keep_looking1" num_failures="[100000]">
+                                <Selector name="spot_any1">
+                                    <Sequence name="look_red1">
+                                        <SetDetector name="spot_det_red1" func_name="my_dtcs.d_red" id="None"/>
+                                        <Spot name="spot_red1"/>
+                                        <!-- 走行中に測った位置は最大0.4mほどずれるので、ゴミ箱を広めに除く -->
+                                        <NotBin name="spot_notbin_red1" margin="[0.3]"/>
+                                    </Sequence>
+                                    <Sequence name="look_green1">
+                                        <SetDetector name="spot_det_green1" func_name="my_dtcs.d_green" id="None"/>
+                                        <Spot name="spot_green1"/>
+                                        <NotBin name="spot_notbin_green1" margin="[0.3]"/>
+                                    </Sequence>
+                                    <Sequence name="look_blue1">
+                                        <SetDetector name="spot_det_blue1" func_name="my_dtcs.d_blue" id="None"/>
+                                        <Spot name="spot_blue1"/>
+                                        <NotBin name="spot_notbin_blue1" margin="[0.3]"/>
+                                    </Sequence>
+                                </Selector>
+                            </Retry>
+                        </Parallel>
+                        <!-- Parallel が GoToPose を止めても Nav2 のゴールは残るので、止まらせる -->
+                        <StopNav name="stop_nav1"/>
+                        <!-- カメラ画像は最大2秒ほど遅れて届くので、待たずに測ると動いていたときの画像で位置を求めてしまう -->
+                        <Sleep name="settle1" time="[2]"/>
+                        <Selector name="confirm1">
+                            <Sequence name="confirm_red1">
                                 <SetDetector name="det_red1" func_name="my_dtcs.d_red" id="None"/>
                                 <Watch name="watch_red1"/>
                                 <NotBin name="notbin_red1"/>
                                 <SetBlackboard name="found_red1" key="found_color" value="red"/>
                             </Sequence>
-                            <Sequence name="see_green1">
+                            <Sequence name="confirm_green1">
                                 <SetDetector name="det_green1" func_name="my_dtcs.d_green" id="None"/>
                                 <Watch name="watch_green1"/>
                                 <NotBin name="notbin_green1"/>
                                 <SetBlackboard name="found_green1" key="found_color" value="green"/>
                             </Sequence>
-                            <Sequence name="see_blue1">
+                            <Sequence name="confirm_blue1">
                                 <SetDetector name="det_blue1" func_name="my_dtcs.d_blue" id="None"/>
                                 <Watch name="watch_blue1"/>
                                 <NotBin name="notbin_blue1"/>
                                 <SetBlackboard name="found_blue1" key="found_color" value="blue"/>
                             </Sequence>
                         </Selector>
-                    </Retry>
-                </Parallel>
+                    </Sequence>
+                </Retry>
             </Sequence>
             <Sequence name="leg2">
-                <SetDestination name="set_wp2" value="[(3.0, -0.4, 0)]"/> <!-- TODO: sim_house の通路で検証した仮の巡回点。マップが届いたら差し替える -->
-                <Parallel name="move_and_look2" policy="SuccessOnOne">
-                    <SuccessIsFailure name="arrived2">
-                        <GoToPose name="go_wp2"/>
-                    </SuccessIsFailure>
-                    <Retry name="keep_looking2" num_failures="[100000]">
-                        <Selector name="any_color2">
-                            <Sequence name="see_red2">
+                <Retry name="retry_leg2" num_failures="[3]">
+                    <Sequence name="move_look_confirm2">
+                        <SetDestination name="set_wp2" value="[(3.0, -0.4, 0)]"/> <!-- TODO: sim_house の通路で検証した仮の巡回点。マップが届いたら差し替える -->
+                        <Parallel name="move_and_look2" policy="SuccessOnOne">
+                            <SuccessIsFailure name="arrived2">
+                                <GoToPose name="go_wp2"/>
+                            </SuccessIsFailure>
+                            <Retry name="keep_looking2" num_failures="[100000]">
+                                <Selector name="spot_any2">
+                                    <Sequence name="look_red2">
+                                        <SetDetector name="spot_det_red2" func_name="my_dtcs.d_red" id="None"/>
+                                        <Spot name="spot_red2"/>
+                                        <NotBin name="spot_notbin_red2" margin="[0.3]"/>
+                                    </Sequence>
+                                    <Sequence name="look_green2">
+                                        <SetDetector name="spot_det_green2" func_name="my_dtcs.d_green" id="None"/>
+                                        <Spot name="spot_green2"/>
+                                        <NotBin name="spot_notbin_green2" margin="[0.3]"/>
+                                    </Sequence>
+                                    <Sequence name="look_blue2">
+                                        <SetDetector name="spot_det_blue2" func_name="my_dtcs.d_blue" id="None"/>
+                                        <Spot name="spot_blue2"/>
+                                        <NotBin name="spot_notbin_blue2" margin="[0.3]"/>
+                                    </Sequence>
+                                </Selector>
+                            </Retry>
+                        </Parallel>
+                        <StopNav name="stop_nav2"/>
+                        <Sleep name="settle2" time="[2]"/>
+                        <Selector name="confirm2">
+                            <Sequence name="confirm_red2">
                                 <SetDetector name="det_red2" func_name="my_dtcs.d_red" id="None"/>
                                 <Watch name="watch_red2"/>
                                 <NotBin name="notbin_red2"/>
                                 <SetBlackboard name="found_red2" key="found_color" value="red"/>
                             </Sequence>
-                            <Sequence name="see_green2">
+                            <Sequence name="confirm_green2">
                                 <SetDetector name="det_green2" func_name="my_dtcs.d_green" id="None"/>
                                 <Watch name="watch_green2"/>
                                 <NotBin name="notbin_green2"/>
                                 <SetBlackboard name="found_green2" key="found_color" value="green"/>
                             </Sequence>
-                            <Sequence name="see_blue2">
+                            <Sequence name="confirm_blue2">
                                 <SetDetector name="det_blue2" func_name="my_dtcs.d_blue" id="None"/>
                                 <Watch name="watch_blue2"/>
                                 <NotBin name="notbin_blue2"/>
                                 <SetBlackboard name="found_blue2" key="found_color" value="blue"/>
                             </Sequence>
                         </Selector>
-                    </Retry>
-                </Parallel>
+                    </Sequence>
+                </Retry>
             </Sequence>
         </Selector>
-        <!-- Parallel が GoToPose を止めても Nav2 のゴールは残るので、止まらせる -->
-        <StopNav name="stop_nav"/>
         <ShowBlackboard name="show_color" key="found_color"/>
         <ShowBlackboard name="show_pose" key="target_pose"/>
     </Sequence>
