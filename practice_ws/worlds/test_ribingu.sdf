@@ -1,0 +1,105 @@
+<?xml version="1.0" ?>
+<sdf version="1.7">
+  <world name="building_editor_world">
+    <physics name="1ms" type="ignored">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"></plugin>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"></plugin>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"></plugin>
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+
+    <light type="directional" name="sun">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 10 0 0 0</pose>
+      <diffuse>0.8 0.8 0.8 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <attenuation>
+        <range>1000</range>
+        <constant>0.9</constant>
+        <linear>0.01</linear>
+        <quadratic>0.001</quadratic>
+      </attenuation>
+      <direction>-0.5 0.1 -0.9</direction>
+    </light>
+
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>100 100</size>
+            </plane>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>100 100</size>
+            </plane>
+          </geometry>
+          <material>
+            <ambient>0.8 0.8 0.8 1</ambient>
+            <diffuse>0.8 0.8 0.8 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+
+
+    <model name="obj_0_Sofa">
+      <static>true</static>
+      <pose>-1.1587 -0.0058 0.0001 0 0 7.853982</pose>
+      <link name="link">
+        <visual name="visual">
+          <geometry>
+            <mesh>
+              <uri>file:///root/practice_ws/objects/OpenRobotics_Sofa/meshes/Sofa.obj</uri>
+              <scale>1 1 1</scale>
+            </mesh>
+          </geometry>
+        </visual>
+      </link>
+    </model>
+    <model name="obj_1_TVStand">
+      <static>true</static>
+      <pose>0.9627 0.0692 0.0000 0 0 4.712389</pose>
+      <link name="link">
+        <visual name="visual">
+          <geometry>
+            <mesh>
+              <uri>file:///root/practice_ws/objects/OpenRobotics_TVStand/meshes/TVStand.obj</uri>
+              <scale>1 1 1</scale>
+            </mesh>
+          </geometry>
+        </visual>
+      </link>
+    </model>
+    <model name="obj_2_MonitorAndKeyboard">
+      <static>true</static>
+      <pose>0.9512 0.0404 0.4500 0 0 0.000000</pose>
+      <link name="link">
+        <visual name="visual">
+          <geometry>
+            <mesh>
+              <uri>file:///root/practice_ws/objects/OpenRobotics_MonitorAndKeyboard/meshes/monitor.obj</uri>
+              <scale>0.2 0.2 0.2</scale>
+            </mesh>
+          </geometry>
+        </visual>
+      </link>
+    </model>
+    <model name="spawn">
+      <static>true</static>
+      <pose>0.0000 0.0000 0 0 0 0.000000</pose>
+    </model>
+  </world>
+  <!-- building_editor_state:v1 eyJ2ZXJzaW9uIjoxLCJzZXR0aW5ncyI6eyJncmlkU2l6ZSI6IjEiLCJ3YWxsVGhpY2tuZXNzIjoiMC4xIiwid2FsbEhlaWdodCI6IjUiLCJkb29ySGVpZ2h0IjoiMi4wIn0sIndhbGxzIjpbXSwiZG9vcnMiOltdLCJvYmplY3RzIjpbeyJpZCI6Miwib3duZXIiOiJPcGVuUm9ib3RpY3MiLCJuYW1lIjoiU29mYSIsIngiOi0wLjAwNDI2NzMyMTIyNjk0Nzg5NTUsInkiOi0wLjc3NjEzNzc0OTg3NTIxMjQsInoiOjAsInlhdyI6LTMuMTQxNTkyNjUzNTg5NzkzLCJtZXNoUGF0aCI6Ii9yb290L3ByYWN0aWNlX3dzL29iamVjdHMvT3BlblJvYm90aWNzX1NvZmEvbWVzaGVzL1NvZmEub2JqIiwibWVzaFVybCI6Ii9vYmplY3RzL09wZW5Sb2JvdGljc19Tb2ZhL21lc2hlcy9Tb2ZhLm9iaiIsIm10bFVybCI6Ii9vYmplY3RzL09wZW5Sb2JvdGljc19Tb2ZhL21lc2hlcy9Tb2ZhLm10bCIsInRleHR1cmVQYXRocyI6WyIvcm9vdC9wcmFjdGljZV93cy9vYmplY3RzL09wZW5Sb2JvdGljc19Tb2ZhL21lc2hlcy9Tb2ZhRGlmZnVzZS5wbmciXSwidGV4dHVyZVVybHMiOlsiL29iamVjdHMvT3BlblJvYm90aWNzX1NvZmEvbWVzaGVzL1NvZmFEaWZmdXNlLnBuZyJdLCJmb290cHJpbnQiOnsid2lkdGgiOjEuOCwiZGVwdGgiOjEuMDQzNTMsImhlaWdodCI6MC45NDI3MzMsInpfb2Zmc2V0IjowLjAwMDEyfSwiYmFzZUNvbG9yIjpudWxsLCJzY2FsZSI6WzEsMSwxXSwibG9jYWwiOm51bGx9LHsiaWQiOjMsIm93bmVyIjoiT3BlblJvYm90aWNzIiwibmFtZSI6IlRWU3RhbmQiLCJ4IjotMC4wNzkyMDY4NTk0MjE4NjA2NSwieSI6MS4zNDUyMjc2MzkwMjY5MzMsInoiOjAsInlhdyI6LTYuMjgzMTg1MzA3MTc5NTg2LCJtZXNoUGF0aCI6Ii9yb290L3ByYWN0aWNlX3dzL29iamVjdHMvT3BlblJvYm90aWNzX1RWU3RhbmQvbWVzaGVzL1RWU3RhbmQub2JqIiwibWVzaFVybCI6Ii9vYmplY3RzL09wZW5Sb2JvdGljc19UVlN0YW5kL21lc2hlcy9UVlN0YW5kLm9iaiIsIm10bFVybCI6Ii9vYmplY3RzL09wZW5Sb2JvdGljc19UVlN0YW5kL21lc2hlcy9UVlN0YW5kLm10bCIsInRleHR1cmVQYXRocyI6WyIvcm9vdC9wcmFjdGljZV93cy9vYmplY3RzL09wZW5Sb2JvdGljc19UVlN0YW5kL21lc2hlcy9UVlN0YW5kX0RpZmZ1c2UucG5nIl0sInRleHR1cmVVcmxzIjpbIi9vYmplY3RzL09wZW5Sb2JvdGljc19UVlN0YW5kL21lc2hlcy9UVlN0YW5kX0RpZmZ1c2UucG5nIl0sImZvb3RwcmludCI6eyJ3aWR0aCI6MS42LCJkZXB0aCI6MC40MzczMTIsImhlaWdodCI6MC40NTAwMDMsInpfb2Zmc2V0IjowLjAwMDAwM30sImJhc2VDb2xvciI6bnVsbCwic2NhbGUiOlsxLDEsMV0sImxvY2FsIjpudWxsfSx7ImlkIjo0LCJvd25lciI6Ik9wZW5Sb2JvdGljcyIsIm5hbWUiOiJNb25pdG9yQW5kS2V5Ym9hcmQiLCJ4IjotMC4wNTAzODM5NjAxMTYxMjQ5NzYsInkiOjEuMzMzNjk4NDc5MzA0NjM4NywieiI6MC40NTAwMDMsInlhdyI6LTEwLjk5NTU3NDI4NzU2NDI3NiwibWVzaFBhdGgiOiIvcm9vdC9wcmFjdGljZV93cy9vYmplY3RzL09wZW5Sb2JvdGljc19Nb25pdG9yQW5kS2V5Ym9hcmQvbWVzaGVzL21vbml0b3Iub2JqIiwibWVzaFVybCI6Ii9vYmplY3RzL09wZW5Sb2JvdGljc19Nb25pdG9yQW5kS2V5Ym9hcmQvbWVzaGVzL21vbml0b3Iub2JqIiwibXRsVXJsIjoiL29iamVjdHMvT3BlblJvYm90aWNzX01vbml0b3JBbmRLZXlib2FyZC9tZXNoZXMva2V5Ym9hcmQubXRsIiwidGV4dHVyZVBhdGhzIjpbXSwidGV4dHVyZVVybHMiOltdLCJmb290cHJpbnQiOnsid2lkdGgiOjAuMjA4MDA3OTk5OTk5OTk5OTcsImRlcHRoIjowLjc4NTM3NjAwMDAwMDAwMDEsImhlaWdodCI6MC41ODg1NzAzOTk5OTk5OTk5LCJ6X29mZnNldCI6MH0sImJhc2VDb2xvciI6bnVsbCwic2NhbGUiOlswLjIsMC4yLDAuMl0sImxvY2FsIjpudWxsfV0sInJvYm90UG9zZSI6eyJ4IjotMC4wMTAwMzE5MDEwODgwOTUwMjcsInkiOjAuMzgyNTQyODAyMjE1MzYxNSwieWF3IjotMTAuOTk1NTc0Mjg3NTY0Mjc2fX0= -->
+</sdf>

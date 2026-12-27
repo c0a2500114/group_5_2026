@@ -1,0 +1,25 @@
+<root>
+    <BehaviorTree ID="test_drop">
+    <!-- 赤のゴミ箱まで行き、つかんでいる物を落とす。何もつかんでいなくても、ゴミ箱への寄り方と腕の動きは確かめられる -->
+    <Sequence name="main">
+        <SetBinDestination name="bin_red" color="red"/>
+        <GoToPose name="go_bin_red"/>
+        <!-- ReachObj は次の画像を待つ間も進み続けてゴミ箱を突き抜けることがあるので、止まって測ってから動く -->
+        <SetDetector name="det_bin_red" func_name="my_dtcs.d_red" id="None"/>
+        <FaceObj name="face_bin_red" key="bin_point"/>
+        <Sleep name="settle_bin_red" time="[2]"/>
+        <!-- 自己位置は地図に無いゴミ箱の近くで数十cm 跳ぶことがあるので、bins.yaml の座標ではなく、手前の壁をロボットから見た位置で測って寄る -->
+        <MeasureRel name="measure_bin_red"/>
+        <!-- 0.34m は、この後 0.18m 前に出たとき、つかんだ物が手前の壁から約9cm 内側に来て、車体の前端は壁から約9cm 手前に残る距離 -->
+        <FaceObj name="to_bin_red" key="rel_point" standoff="[0.34]"/>
+        <!-- 腕を上げてから前に出る。寄ってから上げると縁に当たる -->
+        <ArmDrop name="raise_red"/>
+        <DriveStraight name="into_bin_red" distance="[0.18]"/>
+        <Open name="release_red"/>
+        <Sleep name="wait_drop_red" time="[1]"/>
+        <!-- 腕を下ろす前に下がる。その場で下ろすと縁に当たる -->
+        <DriveStraight name="back_red" distance="[-0.18]"/>
+        <ArmHome name="end_red"/>
+    </Sequence>
+    </BehaviorTree>
+</root>

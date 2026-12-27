@@ -94,6 +94,8 @@ class Watch(py_trees.behaviour.Behaviour):
         self.candidate = None
 
     def initialise(self):
+        # Retry や Repeat で同じノードが再実行されたとき、前回の結果で即 SUCCESS にならないよう消す。
+        self.candidate = None
         self.running = True
         run_actor_async('get_found', self.actor_callback, 10, 3)
         self.logger.info("watching target")

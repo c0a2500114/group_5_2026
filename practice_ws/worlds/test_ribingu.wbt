@@ -1,0 +1,137 @@
+#VRML_SIM R2023b utf8
+EXTERNPROTO "/root/webots_ws/src/turtlebot3_lime_webots/protos/Turtlebot3Lime.proto"
+
+# building_editor から書き出したワールド。
+# SDF版(building.sdf)と同一座標になるよう coordinateSystem を ENU(Z-up) に固定している。
+# 要検証: Webotsで開いて壁の位置・向きがSDF版と一致するか確認すること。
+#
+# 背景・床は Webots公式カタログの PROTO(TexturedBackground/Floor 等)ではなく、
+# あえて組み込みノード(Background/DirectionalLight/Plane)だけで組んでいる。理由は2つ:
+#   1. 無地の背景にしたい(写実的な空のPROTOは今回不要)
+#   2. PROTOを使うと EXTERNPROTO 宣言が必須になり(Webots R2022b以降)、
+#      かつ実行時にraw.githubusercontent.comへネットワーク接続が必要になる。
+#      壁・ドアと同じく、このツールの他の部分は完結性を優先しているので合わせる。
+
+WorldInfo {
+  coordinateSystem "ENU"
+  title "building_editor_world"
+}
+Viewpoint {
+  orientation -0.3 0.3 0.9 1.7
+  position -5 -5 8
+}
+Background {
+  skyColor [ 0.6 0.6 0.6 ]
+}
+DirectionalLight {
+  direction 0.3 -0.5 -0.6
+  intensity 1.5
+}
+Solid {
+  name "floor"
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.85 0.85 0.85
+        roughness 1
+        metalness 0
+      }
+      geometry Plane {
+        size 13 13
+      }
+    }
+  ]
+  boundingObject Plane {
+    size 13 13
+  }
+}
+
+
+  Solid {
+    translation -1.1587 -0.0058 0.0001
+    rotation 0 0 1 7.853982
+    name "obj_0_Sofa"
+    children [
+      Transform {
+        scale 1 1 1
+        children [
+          Shape {
+        appearance PBRAppearance {
+          baseColorMap ImageTexture {
+            url [ "/root/practice_ws/objects/OpenRobotics_Sofa/meshes/SofaDiffuse.png" ]
+          }
+          roughness 1
+          metalness 0
+        }
+            geometry Mesh {
+              url [ "/root/practice_ws/objects/OpenRobotics_Sofa/meshes/Sofa.obj" ]
+            }
+          }
+        ]
+      }
+    ]
+    boundingObject Box {
+      size 0.4 0.4 0.4
+    }
+  }
+  Solid {
+    translation 0.9627 0.0692 0.0000
+    rotation 0 0 1 4.712389
+    name "obj_1_TVStand"
+    children [
+      Transform {
+        scale 1 1 1
+        children [
+          Shape {
+        appearance PBRAppearance {
+          baseColorMap ImageTexture {
+            url [ "/root/practice_ws/objects/OpenRobotics_TVStand/meshes/TVStand_Diffuse.png" ]
+          }
+          roughness 1
+          metalness 0
+        }
+            geometry Mesh {
+              url [ "/root/practice_ws/objects/OpenRobotics_TVStand/meshes/TVStand.obj" ]
+            }
+          }
+        ]
+      }
+    ]
+    boundingObject Box {
+      size 0.4 0.4 0.4
+    }
+  }
+  Solid {
+    translation 0.9512 0.0404 0.4500
+    rotation 0 0 1 0.000000
+    name "obj_2_MonitorAndKeyboard"
+    children [
+      Transform {
+        scale 0.2 0.2 0.2
+        children [
+          Shape {
+        appearance PBRAppearance {
+          baseColor 0.8 0.8 0.8
+          roughness 1
+          metalness 0
+        }
+            geometry Mesh {
+              url [ "/root/practice_ws/objects/OpenRobotics_MonitorAndKeyboard/meshes/monitor.obj" ]
+            }
+          }
+        ]
+      }
+    ]
+    boundingObject Box {
+      size 0.4 0.4 0.4
+    }
+  }
+Turtlebot3Lime {
+  translation 0.0000 0.0000 0.002
+  rotation 0 0 1 0.000000
+  controller "<extern>"
+  controllerArgs [
+    ""
+  ]
+}
+# building_editor_state:v1 eyJ2ZXJzaW9uIjoxLCJzZXR0aW5ncyI6eyJncmlkU2l6ZSI6IjEiLCJ3YWxsVGhpY2tuZXNzIjoiMC4xIiwid2FsbEhlaWdodCI6IjUiLCJkb29ySGVpZ2h0IjoiMi4wIn0sIndhbGxzIjpbXSwiZG9vcnMiOltdLCJvYmplY3RzIjpbeyJpZCI6Miwib3duZXIiOiJPcGVuUm9ib3RpY3MiLCJuYW1lIjoiU29mYSIsIngiOi0wLjAwNDI2NzMyMTIyNjk0Nzg5NTUsInkiOi0wLjc3NjEzNzc0OTg3NTIxMjQsInoiOjAsInlhdyI6LTMuMTQxNTkyNjUzNTg5NzkzLCJtZXNoUGF0aCI6Ii9yb290L3ByYWN0aWNlX3dzL29iamVjdHMvT3BlblJvYm90aWNzX1NvZmEvbWVzaGVzL1NvZmEub2JqIiwibWVzaFVybCI6Ii9vYmplY3RzL09wZW5Sb2JvdGljc19Tb2ZhL21lc2hlcy9Tb2ZhLm9iaiIsIm10bFVybCI6Ii9vYmplY3RzL09wZW5Sb2JvdGljc19Tb2ZhL21lc2hlcy9Tb2ZhLm10bCIsInRleHR1cmVQYXRocyI6WyIvcm9vdC9wcmFjdGljZV93cy9vYmplY3RzL09wZW5Sb2JvdGljc19Tb2ZhL21lc2hlcy9Tb2ZhRGlmZnVzZS5wbmciXSwidGV4dHVyZVVybHMiOlsiL29iamVjdHMvT3BlblJvYm90aWNzX1NvZmEvbWVzaGVzL1NvZmFEaWZmdXNlLnBuZyJdLCJmb290cHJpbnQiOnsid2lkdGgiOjEuOCwiZGVwdGgiOjEuMDQzNTMsImhlaWdodCI6MC45NDI3MzMsInpfb2Zmc2V0IjowLjAwMDEyfSwiYmFzZUNvbG9yIjpudWxsLCJzY2FsZSI6WzEsMSwxXSwibG9jYWwiOm51bGx9LHsiaWQiOjMsIm93bmVyIjoiT3BlblJvYm90aWNzIiwibmFtZSI6IlRWU3RhbmQiLCJ4IjotMC4wNzkyMDY4NTk0MjE4NjA2NSwieSI6MS4zNDUyMjc2MzkwMjY5MzMsInoiOjAsInlhdyI6LTYuMjgzMTg1MzA3MTc5NTg2LCJtZXNoUGF0aCI6Ii9yb290L3ByYWN0aWNlX3dzL29iamVjdHMvT3BlblJvYm90aWNzX1RWU3RhbmQvbWVzaGVzL1RWU3RhbmQub2JqIiwibWVzaFVybCI6Ii9vYmplY3RzL09wZW5Sb2JvdGljc19UVlN0YW5kL21lc2hlcy9UVlN0YW5kLm9iaiIsIm10bFVybCI6Ii9vYmplY3RzL09wZW5Sb2JvdGljc19UVlN0YW5kL21lc2hlcy9UVlN0YW5kLm10bCIsInRleHR1cmVQYXRocyI6WyIvcm9vdC9wcmFjdGljZV93cy9vYmplY3RzL09wZW5Sb2JvdGljc19UVlN0YW5kL21lc2hlcy9UVlN0YW5kX0RpZmZ1c2UucG5nIl0sInRleHR1cmVVcmxzIjpbIi9vYmplY3RzL09wZW5Sb2JvdGljc19UVlN0YW5kL21lc2hlcy9UVlN0YW5kX0RpZmZ1c2UucG5nIl0sImZvb3RwcmludCI6eyJ3aWR0aCI6MS42LCJkZXB0aCI6MC40MzczMTIsImhlaWdodCI6MC40NTAwMDMsInpfb2Zmc2V0IjowLjAwMDAwM30sImJhc2VDb2xvciI6bnVsbCwic2NhbGUiOlsxLDEsMV0sImxvY2FsIjpudWxsfSx7ImlkIjo0LCJvd25lciI6Ik9wZW5Sb2JvdGljcyIsIm5hbWUiOiJNb25pdG9yQW5kS2V5Ym9hcmQiLCJ4IjotMC4wNTAzODM5NjAxMTYxMjQ5NzYsInkiOjEuMzMzNjk4NDc5MzA0NjM4NywieiI6MC40NTAwMDMsInlhdyI6LTEwLjk5NTU3NDI4NzU2NDI3NiwibWVzaFBhdGgiOiIvcm9vdC9wcmFjdGljZV93cy9vYmplY3RzL09wZW5Sb2JvdGljc19Nb25pdG9yQW5kS2V5Ym9hcmQvbWVzaGVzL21vbml0b3Iub2JqIiwibWVzaFVybCI6Ii9vYmplY3RzL09wZW5Sb2JvdGljc19Nb25pdG9yQW5kS2V5Ym9hcmQvbWVzaGVzL21vbml0b3Iub2JqIiwibXRsVXJsIjoiL29iamVjdHMvT3BlblJvYm90aWNzX01vbml0b3JBbmRLZXlib2FyZC9tZXNoZXMva2V5Ym9hcmQubXRsIiwidGV4dHVyZVBhdGhzIjpbXSwidGV4dHVyZVVybHMiOltdLCJmb290cHJpbnQiOnsid2lkdGgiOjAuMjA4MDA3OTk5OTk5OTk5OTcsImRlcHRoIjowLjc4NTM3NjAwMDAwMDAwMDEsImhlaWdodCI6MC41ODg1NzAzOTk5OTk5OTk5LCJ6X29mZnNldCI6MH0sImJhc2VDb2xvciI6bnVsbCwic2NhbGUiOlswLjIsMC4yLDAuMl0sImxvY2FsIjpudWxsfV0sInJvYm90UG9zZSI6eyJ4IjotMC4wMTAwMzE5MDEwODgwOTUwMjcsInkiOjAuMzgyNTQyODAyMjE1MzYxNSwieWF3IjotMTAuOTk1NTc0Mjg3NTY0Mjc2fX0=
