@@ -13,7 +13,7 @@
             <GetObjFront name="get_red_front"/>
             <GoToPose name="move_to_red"/>
             <ReachObj name="reach_red"/>
-            <!--Open name="open_red"/-->
+            <Open name="open_red"/>
             <Pick name="pick_red"/>
             <ObjectLocation name="red_location"/>
             <Shift name="shift_red" target="[0.15]"/>
