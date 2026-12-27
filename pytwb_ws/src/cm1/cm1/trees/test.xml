@@ -26,7 +26,7 @@
             <SetDestination name="set_point_red" value="[( , ,)]"/>
             <GoToPose name="go_red"/>
             <!--配置-->
-            <place name="place_red"/>
+            <Place name="place_red"/>
             <ArmHome name="end_red"/>            
         </Sequence>
         <!--青-->
