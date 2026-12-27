@@ -76,7 +76,7 @@
             <!--配置-->
             <place name="place_green"/>
             <ArmHome name="end_green"/>       
-        </Selector>
+        </Sequence>
         <!--無反応-->
         <Sequence name="error">
             <close name="error_close"/>
