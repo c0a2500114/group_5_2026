@@ -79,8 +79,8 @@
         </Sequence>
         <!--無反応-->
         <Sequence name="error">
-            <close name="error_close"/>
-            <open name="error_open"/>
+            <Close name="error_close"/>
+            <Open name="error_open"/>
         </Sequence>
     </Selector>
     </BehaviorTree>
