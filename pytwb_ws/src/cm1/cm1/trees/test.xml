@@ -23,7 +23,7 @@
             <PickUp name="pick_up_red"/>
             <ArmHome name="home_red"/>
             <!--移動-->
-            <SetDestination name="set_point_red" value="[( , ,)]"/>
+            <SetDestination name="set_point_red" value="[(0.0, 0.0, 0)]"/> <!-- TODO: (x, y, 向き[度])。赤のゴミ箱の位置が決まったら差し替える -->
             <GoToPose name="go_red"/>
             <!--配置-->
             <Place name="place_red"/>
