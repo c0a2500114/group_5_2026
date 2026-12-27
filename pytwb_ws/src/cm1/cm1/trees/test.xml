@@ -71,7 +71,7 @@
             <PickUp name="pick_up_green"/>
             <ArmHome name="home_green"/>
             <!--移動-->
-            <SetDestination name="set_point_green" value="[( , ,  )]"/>
+            <SetDestination name="set_point_green" value="[(0.0, 0.0, 0)]"/> <!-- TODO: (x, y, 向き[度])。緑のゴミ箱の位置が決まったら差し替える -->
             <GoToPose name="go_green"/>
             <!--配置-->
             <place name="place_green"/>
