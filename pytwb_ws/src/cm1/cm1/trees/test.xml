@@ -61,7 +61,7 @@
             <GetObjFront name="get_green_front"/>
             <GoToPose name="move_to_green"/>
             <ReachObj name="reach_green"/>
-            <!--Open name="open_green"/-->
+            <Open name="open_green"/>
             <Pick name="pick_green"/>
             <ObjectLocation name="green_location"/>
             <Shift name="shift_green" target="[0.15]"/>
