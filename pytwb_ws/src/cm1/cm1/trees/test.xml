@@ -83,4 +83,5 @@
             <open name="error_open"/>
         </Sequence>
     </Selector>
-<root/>
+    </BehaviorTree>
+</root>
