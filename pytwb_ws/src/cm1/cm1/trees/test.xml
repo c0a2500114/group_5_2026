@@ -74,7 +74,7 @@
             <SetDestination name="set_point_green" value="[(0.0, 0.0, 0)]"/> <!-- TODO: (x, y, 向き[度])。緑のゴミ箱の位置が決まったら差し替える -->
             <GoToPose name="go_green"/>
             <!--配置-->
-            <place name="place_green"/>
+            <Place name="place_green"/>
             <ArmHome name="end_green"/>       
         </Sequence>
         <!--無反応-->
