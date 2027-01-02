@@ -1,6 +1,6 @@
 # ゴミ箱の位置（map 座標、単位 m）。物は同じ色のゴミ箱に入れる。
-# TODO: 下の bins は sim_house にゴミ箱を3つ足した検証用ワールドの値。マップが届いたら RViz で測った値に差し替える。
-# approach_deg はゴミ箱に近づくときのロボットの向き [deg]。0 なら +x 方向を向いて近づく。
+# living_1.sdf の TrashBin 配置（ゴミ箱正面に向かって左から赤・青・緑）。
+# approach_deg はゴミ箱に近づくときのロボットの向き [deg]。90 なら +y 方向（ダイニング側からカウンター方向）を向いて近づく。
 
 # ゴミ箱の中心から何 m 手前を Nav2 のゴールにするか。
 # ゴミ箱の半幅約0.19m とロボット半径0.22m を足した0.41m より近いと、ゴールが障害物の中になる。
@@ -10,6 +10,6 @@ standoff: 0.65
 exclude_radius: 0.45
 
 bins:
-  red:   {x: -1.30, y: -0.95, approach_deg: -90}
-  green: {x: -0.70, y: -0.95, approach_deg: -90}
-  blue:  {x: -0.10, y: -0.95, approach_deg: -90}
+  red:   {x: 4.26, y: 0.70, approach_deg: 90}
+  blue:  {x: 4.71, y: 0.71, approach_deg: 90}
+  green: {x: 5.17, y: 0.71, approach_deg: 90}

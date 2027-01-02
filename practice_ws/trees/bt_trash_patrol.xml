@@ -4,11 +4,12 @@
     <Repeat name="boxes" num_success="[3]">
         <Sequence name="one_box">
             <Selector name="patrol">
+                <!-- leg1: 玄関から廊下を東へ進みつつリビング入口方向を探索 -->
                 <Sequence name="leg1">
-                    <!-- 止まって確かめられなかったら同じ巡回点へ向かい直す。何も見つけずに着いた場合も、その場で2回見直してから次の巡回点へ進む -->
-                    <Retry name="retry_leg1" num_failures="[3]">
+                    <!-- 止まって確かめられなかったら同じ巡回点へ向かい直す -->
+                    <Retry name="retry_leg1" num_failures="[2]">
                         <Sequence name="move_look_confirm1">
-                            <SetDestination name="set_wp1" value="[(1.5, -0.4, 0)]"/> <!-- TODO: sim_house の通路で検証した仮の巡回点。マップが届いたら差し替える -->
+                            <SetDestination name="set_wp1" value="[(2.2, 0.0, 0)]"/>
                             <Parallel name="move_and_look1" policy="SuccessOnOne">
                                 <!-- 何も見つけずに着いたら FAILURE にして、Selector に次の巡回点へ進ませる -->
                                 <SuccessIsFailure name="arrived1">
@@ -20,7 +21,6 @@
                                         <Sequence name="look_red1">
                                             <SetDetector name="spot_det_red1" func_name="my_dtcs.d_red" id="None"/>
                                             <Spot name="spot_red1"/>
-                                            <!-- 走行中に測った位置は最大0.4mほどずれるので、ゴミ箱を広めに除く -->
                                             <NotBin name="spot_notbin_red1" margin="[0.3]"/>
                                         </Sequence>
                                         <Sequence name="look_green1">
@@ -63,10 +63,11 @@
                         </Sequence>
                     </Retry>
                 </Sequence>
+                <!-- leg2: ゴミ箱前・ダイニング北側のメイン通路を東へ探索 -->
                 <Sequence name="leg2">
-                    <Retry name="retry_leg2" num_failures="[3]">
+                    <Retry name="retry_leg2" num_failures="[2]">
                         <Sequence name="move_look_confirm2">
-                            <SetDestination name="set_wp2" value="[(3.0, -0.4, 0)]"/> <!-- TODO: sim_house の通路で検証した仮の巡回点。マップが届いたら差し替える -->
+                            <SetDestination name="set_wp2" value="[(4.5, 0.0, 0)]"/>
                             <Parallel name="move_and_look2" policy="SuccessOnOne">
                                 <SuccessIsFailure name="arrived2">
                                     <GoToPose name="go_wp2"/>
@@ -116,10 +117,11 @@
                         </Sequence>
                     </Retry>
                 </Sequence>
+                <!-- leg3: 通路東端へ進み、北（キッチン東側）を向く -->
                 <Sequence name="leg3">
-                    <Retry name="retry_leg3" num_failures="[3]">
+                    <Retry name="retry_leg3" num_failures="[2]">
                         <Sequence name="move_look_confirm3">
-                            <SetDestination name="set_wp3" value="[(4.5, -0.4, 0)]"/> <!-- TODO: sim_house の通路で検証した仮の巡回点。マップが届いたら差し替える -->
+                            <SetDestination name="set_wp3" value="[(6.5, 0.0, 90)]"/>
                             <Parallel name="move_and_look3" policy="SuccessOnOne">
                                 <SuccessIsFailure name="arrived3">
                                     <GoToPose name="go_wp3"/>
@@ -169,6 +171,384 @@
                         </Sequence>
                     </Retry>
                 </Sequence>
+                <!-- leg4: キッチン北東へ進み、西（キッチンカウンター奥）を向く -->
+                <Sequence name="leg4">
+                    <Retry name="retry_leg4" num_failures="[2]">
+                        <Sequence name="move_look_confirm4">
+                            <SetDestination name="set_wp4" value="[(6.5, 2.2, 180)]"/>
+                            <Parallel name="move_and_look4" policy="SuccessOnOne">
+                                <SuccessIsFailure name="arrived4">
+                                    <GoToPose name="go_wp4"/>
+                                </SuccessIsFailure>
+                                <Retry name="keep_looking4" num_failures="[100000]">
+                                    <Selector name="spot_any4">
+                                        <Sequence name="look_red4">
+                                            <SetDetector name="spot_det_red4" func_name="my_dtcs.d_red" id="None"/>
+                                            <Spot name="spot_red4"/>
+                                            <NotBin name="spot_notbin_red4" margin="[0.3]"/>
+                                        </Sequence>
+                                        <Sequence name="look_green4">
+                                            <SetDetector name="spot_det_green4" func_name="my_dtcs.d_green" id="None"/>
+                                            <Spot name="spot_green4"/>
+                                            <NotBin name="spot_notbin_green4" margin="[0.3]"/>
+                                        </Sequence>
+                                        <Sequence name="look_blue4">
+                                            <SetDetector name="spot_det_blue4" func_name="my_dtcs.d_blue" id="None"/>
+                                            <Spot name="spot_blue4"/>
+                                            <NotBin name="spot_notbin_blue4" margin="[0.3]"/>
+                                        </Sequence>
+                                    </Selector>
+                                </Retry>
+                            </Parallel>
+                            <StopNav name="stop_nav4"/>
+                            <Sleep name="settle4" time="[2]"/>
+                            <Selector name="confirm4">
+                                <Sequence name="confirm_red4">
+                                    <SetDetector name="det_red4" func_name="my_dtcs.d_red" id="None"/>
+                                    <Watch name="watch_red4"/>
+                                    <NotBin name="notbin_red4"/>
+                                    <SetBlackboard name="found_red4" key="found_color" value="red"/>
+                                </Sequence>
+                                <Sequence name="confirm_green4">
+                                    <SetDetector name="det_green4" func_name="my_dtcs.d_green" id="None"/>
+                                    <Watch name="watch_green4"/>
+                                    <NotBin name="notbin_green4"/>
+                                    <SetBlackboard name="found_green4" key="found_color" value="green"/>
+                                </Sequence>
+                                <Sequence name="confirm_blue4">
+                                    <SetDetector name="det_blue4" func_name="my_dtcs.d_blue" id="None"/>
+                                    <Watch name="watch_blue4"/>
+                                    <NotBin name="notbin_blue4"/>
+                                    <SetBlackboard name="found_blue4" key="found_color" value="blue"/>
+                                </Sequence>
+                            </Selector>
+                        </Sequence>
+                    </Retry>
+                </Sequence>
+                <!-- leg5: キッチンカウンターと棚の間の奥を探索 -->
+                <Sequence name="leg5">
+                    <Retry name="retry_leg5" num_failures="[2]">
+                        <Sequence name="move_look_confirm5">
+                            <SetDestination name="set_wp5" value="[(4.5, 2.2, 180)]"/>
+                            <Parallel name="move_and_look5" policy="SuccessOnOne">
+                                <SuccessIsFailure name="arrived5">
+                                    <GoToPose name="go_wp5"/>
+                                </SuccessIsFailure>
+                                <Retry name="keep_looking5" num_failures="[100000]">
+                                    <Selector name="spot_any5">
+                                        <Sequence name="look_red5">
+                                            <SetDetector name="spot_det_red5" func_name="my_dtcs.d_red" id="None"/>
+                                            <Spot name="spot_red5"/>
+                                            <NotBin name="spot_notbin_red5" margin="[0.3]"/>
+                                        </Sequence>
+                                        <Sequence name="look_green5">
+                                            <SetDetector name="spot_det_green5" func_name="my_dtcs.d_green" id="None"/>
+                                            <Spot name="spot_green5"/>
+                                            <NotBin name="spot_notbin_green5" margin="[0.3]"/>
+                                        </Sequence>
+                                        <Sequence name="look_blue5">
+                                            <SetDetector name="spot_det_blue5" func_name="my_dtcs.d_blue" id="None"/>
+                                            <Spot name="spot_blue5"/>
+                                            <NotBin name="spot_notbin_blue5" margin="[0.3]"/>
+                                        </Sequence>
+                                    </Selector>
+                                </Retry>
+                            </Parallel>
+                            <StopNav name="stop_nav5"/>
+                            <Sleep name="settle5" time="[2]"/>
+                            <Selector name="confirm5">
+                                <Sequence name="confirm_red5">
+                                    <SetDetector name="det_red5" func_name="my_dtcs.d_red" id="None"/>
+                                    <Watch name="watch_red5"/>
+                                    <NotBin name="notbin_red5"/>
+                                    <SetBlackboard name="found_red5" key="found_color" value="red"/>
+                                </Sequence>
+                                <Sequence name="confirm_green5">
+                                    <SetDetector name="det_green5" func_name="my_dtcs.d_green" id="None"/>
+                                    <Watch name="watch_green5"/>
+                                    <NotBin name="notbin_green5"/>
+                                    <SetBlackboard name="found_green5" key="found_color" value="green"/>
+                                </Sequence>
+                                <Sequence name="confirm_blue5">
+                                    <SetDetector name="det_blue5" func_name="my_dtcs.d_blue" id="None"/>
+                                    <Watch name="watch_blue5"/>
+                                    <NotBin name="notbin_blue5"/>
+                                    <SetBlackboard name="found_blue5" key="found_color" value="blue"/>
+                                </Sequence>
+                            </Selector>
+                        </Sequence>
+                    </Retry>
+                </Sequence>
+                <!-- leg6: キッチン東側へ出て南（ダイニング東側・リビング方向）を向く -->
+                <Sequence name="leg6">
+                    <Retry name="retry_leg6" num_failures="[2]">
+                        <Sequence name="move_look_confirm6">
+                            <SetDestination name="set_wp6" value="[(6.5, 2.2, -90)]"/>
+                            <Parallel name="move_and_look6" policy="SuccessOnOne">
+                                <SuccessIsFailure name="arrived6">
+                                    <GoToPose name="go_wp6"/>
+                                </SuccessIsFailure>
+                                <Retry name="keep_looking6" num_failures="[100000]">
+                                    <Selector name="spot_any6">
+                                        <Sequence name="look_red6">
+                                            <SetDetector name="spot_det_red6" func_name="my_dtcs.d_red" id="None"/>
+                                            <Spot name="spot_red6"/>
+                                            <NotBin name="spot_notbin_red6" margin="[0.3]"/>
+                                        </Sequence>
+                                        <Sequence name="look_green6">
+                                            <SetDetector name="spot_det_green6" func_name="my_dtcs.d_green" id="None"/>
+                                            <Spot name="spot_green6"/>
+                                            <NotBin name="spot_notbin_green6" margin="[0.3]"/>
+                                        </Sequence>
+                                        <Sequence name="look_blue6">
+                                            <SetDetector name="spot_det_blue6" func_name="my_dtcs.d_blue" id="None"/>
+                                            <Spot name="spot_blue6"/>
+                                            <NotBin name="spot_notbin_blue6" margin="[0.3]"/>
+                                        </Sequence>
+                                    </Selector>
+                                </Retry>
+                            </Parallel>
+                            <StopNav name="stop_nav6"/>
+                            <Sleep name="settle6" time="[2]"/>
+                            <Selector name="confirm6">
+                                <Sequence name="confirm_red6">
+                                    <SetDetector name="det_red6" func_name="my_dtcs.d_red" id="None"/>
+                                    <Watch name="watch_red6"/>
+                                    <NotBin name="notbin_red6"/>
+                                    <SetBlackboard name="found_red6" key="found_color" value="red"/>
+                                </Sequence>
+                                <Sequence name="confirm_green6">
+                                    <SetDetector name="det_green6" func_name="my_dtcs.d_green" id="None"/>
+                                    <Watch name="watch_green6"/>
+                                    <NotBin name="notbin_green6"/>
+                                    <SetBlackboard name="found_green6" key="found_color" value="green"/>
+                                </Sequence>
+                                <Sequence name="confirm_blue6">
+                                    <SetDetector name="det_blue6" func_name="my_dtcs.d_blue" id="None"/>
+                                    <Watch name="watch_blue6"/>
+                                    <NotBin name="notbin_blue6"/>
+                                    <SetBlackboard name="found_blue6" key="found_color" value="blue"/>
+                                </Sequence>
+                            </Selector>
+                        </Sequence>
+                    </Retry>
+                </Sequence>
+                <!-- leg7: ダイニング東側を南下してリビング東（ソファ・TV台周辺）を探索 -->
+                <Sequence name="leg7">
+                    <Retry name="retry_leg7" num_failures="[2]">
+                        <Sequence name="move_look_confirm7">
+                            <SetDestination name="set_wp7" value="[(6.5, -2.5, -135)]"/>
+                            <Parallel name="move_and_look7" policy="SuccessOnOne">
+                                <SuccessIsFailure name="arrived7">
+                                    <GoToPose name="go_wp7"/>
+                                </SuccessIsFailure>
+                                <Retry name="keep_looking7" num_failures="[100000]">
+                                    <Selector name="spot_any7">
+                                        <Sequence name="look_red7">
+                                            <SetDetector name="spot_det_red7" func_name="my_dtcs.d_red" id="None"/>
+                                            <Spot name="spot_red7"/>
+                                            <NotBin name="spot_notbin_red7" margin="[0.3]"/>
+                                        </Sequence>
+                                        <Sequence name="look_green7">
+                                            <SetDetector name="spot_det_green7" func_name="my_dtcs.d_green" id="None"/>
+                                            <Spot name="spot_green7"/>
+                                            <NotBin name="spot_notbin_green7" margin="[0.3]"/>
+                                        </Sequence>
+                                        <Sequence name="look_blue7">
+                                            <SetDetector name="spot_det_blue7" func_name="my_dtcs.d_blue" id="None"/>
+                                            <Spot name="spot_blue7"/>
+                                            <NotBin name="spot_notbin_blue7" margin="[0.3]"/>
+                                        </Sequence>
+                                    </Selector>
+                                </Retry>
+                            </Parallel>
+                            <StopNav name="stop_nav7"/>
+                            <Sleep name="settle7" time="[2]"/>
+                            <Selector name="confirm7">
+                                <Sequence name="confirm_red7">
+                                    <SetDetector name="det_red7" func_name="my_dtcs.d_red" id="None"/>
+                                    <Watch name="watch_red7"/>
+                                    <NotBin name="notbin_red7"/>
+                                    <SetBlackboard name="found_red7" key="found_color" value="red"/>
+                                </Sequence>
+                                <Sequence name="confirm_green7">
+                                    <SetDetector name="det_green7" func_name="my_dtcs.d_green" id="None"/>
+                                    <Watch name="watch_green7"/>
+                                    <NotBin name="notbin_green7"/>
+                                    <SetBlackboard name="found_green7" key="found_color" value="green"/>
+                                </Sequence>
+                                <Sequence name="confirm_blue7">
+                                    <SetDetector name="det_blue7" func_name="my_dtcs.d_blue" id="None"/>
+                                    <Watch name="watch_blue7"/>
+                                    <NotBin name="notbin_blue7"/>
+                                    <SetBlackboard name="found_blue7" key="found_color" value="blue"/>
+                                </Sequence>
+                            </Selector>
+                        </Sequence>
+                    </Retry>
+                </Sequence>
+                <!-- leg8: ダイニング南側とソファの間の広い通路を西へ探索 -->
+                <Sequence name="leg8">
+                    <Retry name="retry_leg8" num_failures="[2]">
+                        <Sequence name="move_look_confirm8">
+                            <SetDestination name="set_wp8" value="[(4.2, -2.5, 180)]"/>
+                            <Parallel name="move_and_look8" policy="SuccessOnOne">
+                                <SuccessIsFailure name="arrived8">
+                                    <GoToPose name="go_wp8"/>
+                                </SuccessIsFailure>
+                                <Retry name="keep_looking8" num_failures="[100000]">
+                                    <Selector name="spot_any8">
+                                        <Sequence name="look_red8">
+                                            <SetDetector name="spot_det_red8" func_name="my_dtcs.d_red" id="None"/>
+                                            <Spot name="spot_red8"/>
+                                            <NotBin name="spot_notbin_red8" margin="[0.3]"/>
+                                        </Sequence>
+                                        <Sequence name="look_green8">
+                                            <SetDetector name="spot_det_green8" func_name="my_dtcs.d_green" id="None"/>
+                                            <Spot name="spot_green8"/>
+                                            <NotBin name="spot_notbin_green8" margin="[0.3]"/>
+                                        </Sequence>
+                                        <Sequence name="look_blue8">
+                                            <SetDetector name="spot_det_blue8" func_name="my_dtcs.d_blue" id="None"/>
+                                            <Spot name="spot_blue8"/>
+                                            <NotBin name="spot_notbin_blue8" margin="[0.3]"/>
+                                        </Sequence>
+                                    </Selector>
+                                </Retry>
+                            </Parallel>
+                            <StopNav name="stop_nav8"/>
+                            <Sleep name="settle8" time="[2]"/>
+                            <Selector name="confirm8">
+                                <Sequence name="confirm_red8">
+                                    <SetDetector name="det_red8" func_name="my_dtcs.d_red" id="None"/>
+                                    <Watch name="watch_red8"/>
+                                    <NotBin name="notbin_red8"/>
+                                    <SetBlackboard name="found_red8" key="found_color" value="red"/>
+                                </Sequence>
+                                <Sequence name="confirm_green8">
+                                    <SetDetector name="det_green8" func_name="my_dtcs.d_green" id="None"/>
+                                    <Watch name="watch_green8"/>
+                                    <NotBin name="notbin_green8"/>
+                                    <SetBlackboard name="found_green8" key="found_color" value="green"/>
+                                </Sequence>
+                                <Sequence name="confirm_blue8">
+                                    <SetDetector name="det_blue8" func_name="my_dtcs.d_blue" id="None"/>
+                                    <Watch name="watch_blue8"/>
+                                    <NotBin name="notbin_blue8"/>
+                                    <SetBlackboard name="found_blue8" key="found_color" value="blue"/>
+                                </Sequence>
+                            </Selector>
+                        </Sequence>
+                    </Retry>
+                </Sequence>
+                <!-- leg9: 南西の寝室エリア（ベッド手前）を探索 -->
+                <Sequence name="leg9">
+                    <Retry name="retry_leg9" num_failures="[2]">
+                        <Sequence name="move_look_confirm9">
+                            <SetDestination name="set_wp9" value="[(1.2, -2.0, -45)]"/>
+                            <Parallel name="move_and_look9" policy="SuccessOnOne">
+                                <SuccessIsFailure name="arrived9">
+                                    <GoToPose name="go_wp9"/>
+                                </SuccessIsFailure>
+                                <Retry name="keep_looking9" num_failures="[100000]">
+                                    <Selector name="spot_any9">
+                                        <Sequence name="look_red9">
+                                            <SetDetector name="spot_det_red9" func_name="my_dtcs.d_red" id="None"/>
+                                            <Spot name="spot_red9"/>
+                                            <NotBin name="spot_notbin_red9" margin="[0.3]"/>
+                                        </Sequence>
+                                        <Sequence name="look_green9">
+                                            <SetDetector name="spot_det_green9" func_name="my_dtcs.d_green" id="None"/>
+                                            <Spot name="spot_green9"/>
+                                            <NotBin name="spot_notbin_green9" margin="[0.3]"/>
+                                        </Sequence>
+                                        <Sequence name="look_blue9">
+                                            <SetDetector name="spot_det_blue9" func_name="my_dtcs.d_blue" id="None"/>
+                                            <Spot name="spot_blue9"/>
+                                            <NotBin name="spot_notbin_blue9" margin="[0.3]"/>
+                                        </Sequence>
+                                    </Selector>
+                                </Retry>
+                            </Parallel>
+                            <StopNav name="stop_nav9"/>
+                            <Sleep name="settle9" time="[2]"/>
+                            <Selector name="confirm9">
+                                <Sequence name="confirm_red9">
+                                    <SetDetector name="det_red9" func_name="my_dtcs.d_red" id="None"/>
+                                    <Watch name="watch_red9"/>
+                                    <NotBin name="notbin_red9"/>
+                                    <SetBlackboard name="found_red9" key="found_color" value="red"/>
+                                </Sequence>
+                                <Sequence name="confirm_green9">
+                                    <SetDetector name="det_green9" func_name="my_dtcs.d_green" id="None"/>
+                                    <Watch name="watch_green9"/>
+                                    <NotBin name="notbin_green9"/>
+                                    <SetBlackboard name="found_green9" key="found_color" value="green"/>
+                                </Sequence>
+                                <Sequence name="confirm_blue9">
+                                    <SetDetector name="det_blue9" func_name="my_dtcs.d_blue" id="None"/>
+                                    <Watch name="watch_blue9"/>
+                                    <NotBin name="notbin_blue9"/>
+                                    <SetBlackboard name="found_blue9" key="found_color" value="blue"/>
+                                </Sequence>
+                            </Selector>
+                        </Sequence>
+                    </Retry>
+                </Sequence>
+                <!-- leg10: 北西の廊下奥（洗面・浴室前エリア）を探索 -->
+                <Sequence name="leg10">
+                    <Retry name="retry_leg10" num_failures="[2]">
+                        <Sequence name="move_look_confirm10">
+                            <SetDestination name="set_wp10" value="[(1.8, 1.8, 90)]"/>
+                            <Parallel name="move_and_look10" policy="SuccessOnOne">
+                                <SuccessIsFailure name="arrived10">
+                                    <GoToPose name="go_wp10"/>
+                                </SuccessIsFailure>
+                                <Retry name="keep_looking10" num_failures="[100000]">
+                                    <Selector name="spot_any10">
+                                        <Sequence name="look_red10">
+                                            <SetDetector name="spot_det_red10" func_name="my_dtcs.d_red" id="None"/>
+                                            <Spot name="spot_red10"/>
+                                            <NotBin name="spot_notbin_red10" margin="[0.3]"/>
+                                        </Sequence>
+                                        <Sequence name="look_green10">
+                                            <SetDetector name="spot_det_green10" func_name="my_dtcs.d_green" id="None"/>
+                                            <Spot name="spot_green10"/>
+                                            <NotBin name="spot_notbin_green10" margin="[0.3]"/>
+                                        </Sequence>
+                                        <Sequence name="look_blue10">
+                                            <SetDetector name="spot_det_blue10" func_name="my_dtcs.d_blue" id="None"/>
+                                            <Spot name="spot_blue10"/>
+                                            <NotBin name="spot_notbin_blue10" margin="[0.3]"/>
+                                        </Sequence>
+                                    </Selector>
+                                </Retry>
+                            </Parallel>
+                            <StopNav name="stop_nav10"/>
+                            <Sleep name="settle10" time="[2]"/>
+                            <Selector name="confirm10">
+                                <Sequence name="confirm_red10">
+                                    <SetDetector name="det_red10" func_name="my_dtcs.d_red" id="None"/>
+                                    <Watch name="watch_red10"/>
+                                    <NotBin name="notbin_red10"/>
+                                    <SetBlackboard name="found_red10" key="found_color" value="red"/>
+                                </Sequence>
+                                <Sequence name="confirm_green10">
+                                    <SetDetector name="det_green10" func_name="my_dtcs.d_green" id="None"/>
+                                    <Watch name="watch_green10"/>
+                                    <NotBin name="notbin_green10"/>
+                                    <SetBlackboard name="found_green10" key="found_color" value="green"/>
+                                </Sequence>
+                                <Sequence name="confirm_blue10">
+                                    <SetDetector name="det_blue10" func_name="my_dtcs.d_blue" id="None"/>
+                                    <Watch name="watch_blue10"/>
+                                    <NotBin name="notbin_blue10"/>
+                                    <SetBlackboard name="found_blue10" key="found_color" value="blue"/>
+                                </Sequence>
+                            </Selector>
+                        </Sequence>
+                    </Retry>
+                </Sequence>
             </Selector>
             <!-- どの色を見つけたかで枝を選べないので、色ごとに Watch し直し、最初に見えた色の物を拾う -->
             <Selector name="pick_and_drop">
@@ -184,14 +564,12 @@
                     <Sleep name="settle_face_red" time="[2]"/>
                     <!-- ここから先は自己位置が跳んでも外れないよう、ロボットから見た位置で寄る -->
                     <MeasureRel name="measure_red"/>
-                    <!-- ReachObj は遅れて届く画像で向きを直し続けるので、箱を見失って例外で止まることがある。止まって測っては動くのを繰り返して寄る -->
-                    <!-- 止まるまでに箱を通り越すこともあるので、FaceObj は前後どちらにも動いて距離をそろえる -->
+                    <!-- 止まって測っては動くのを繰り返して寄る -->
                     <FaceObj name="near_red" key="rel_point" standoff="[0.50]"/>
                     <Sleep name="settle_near_red" time="[2]"/>
                     <MeasureRel name="final_measure_red"/>
-                    <!-- ReachObj で寄って拾えたときと同じく、base_link から箱まで約25cm にする -->
+                    <!-- base_link から箱まで約25cm にする -->
                     <FaceObj name="reach_red" key="rel_point" standoff="[0.25]"/>
-                    <!-- ここから先は bt_catch.xml と同じ。ObjectLocation は表示だけで、箱が見えないと止まるので外した -->
                     <Open name="open_red"/>
                     <Pick name="pick_red"/>
                     <Shift name="shift_red" target="[0.15]"/>
@@ -202,14 +580,8 @@
                     <ArmHome name="home_red"/>
                     <SetBinDestination name="bin_red" color="red"/>
                     <GoToPose name="go_bin_red"/>
-                    <!-- ReachObj は次の画像を待つ間も進み続けてゴミ箱を突き抜けることがあるので、止まって測ってから動く -->
-                    <SetDetector name="det_bin_red" func_name="my_dtcs.d_red" id="None"/>
-                    <FaceObj name="face_bin_red" key="bin_point"/>
-                    <Sleep name="settle_bin_red" time="[2]"/>
-                    <!-- 自己位置は地図に無いゴミ箱の近くで数十cm 跳ぶことがあるので、bins.yaml の座標ではなく、手前の壁をロボットから見た位置で測って寄る -->
-                    <MeasureRel name="measure_bin_red"/>
-                    <!-- 0.34m は、この後 0.18m 前に出たとき、つかんだ物が手前の壁から約9cm 内側に来て、車体の前端は壁から約9cm 手前に残る距離 -->
-                    <FaceObj name="to_bin_red" key="rel_point" standoff="[0.34]"/>
+                    <!-- living_1 のゴミ箱は色分けされていないため、bins.yaml の地図座標（bin_point）に向けて中心から0.48m手前へ寄る -->
+                    <FaceObj name="to_bin_red" key="bin_point" standoff="[0.48]"/>
                     <!-- 腕を上げてから前に出る。寄ってから上げると縁に当たる -->
                     <ArmDrop name="raise_red"/>
                     <DriveStraight name="into_bin_red" distance="[0.18]"/>
@@ -242,11 +614,7 @@
                     <ArmHome name="home_green"/>
                     <SetBinDestination name="bin_green" color="green"/>
                     <GoToPose name="go_bin_green"/>
-                    <SetDetector name="det_bin_green" func_name="my_dtcs.d_green" id="None"/>
-                    <FaceObj name="face_bin_green" key="bin_point"/>
-                    <Sleep name="settle_bin_green" time="[2]"/>
-                    <MeasureRel name="measure_bin_green"/>
-                    <FaceObj name="to_bin_green" key="rel_point" standoff="[0.34]"/>
+                    <FaceObj name="to_bin_green" key="bin_point" standoff="[0.48]"/>
                     <ArmDrop name="raise_green"/>
                     <DriveStraight name="into_bin_green" distance="[0.18]"/>
                     <Open name="release_green"/>
@@ -277,11 +645,7 @@
                     <ArmHome name="home_blue"/>
                     <SetBinDestination name="bin_blue" color="blue"/>
                     <GoToPose name="go_bin_blue"/>
-                    <SetDetector name="det_bin_blue" func_name="my_dtcs.d_blue" id="None"/>
-                    <FaceObj name="face_bin_blue" key="bin_point"/>
-                    <Sleep name="settle_bin_blue" time="[2]"/>
-                    <MeasureRel name="measure_bin_blue"/>
-                    <FaceObj name="to_bin_blue" key="rel_point" standoff="[0.34]"/>
+                    <FaceObj name="to_bin_blue" key="bin_point" standoff="[0.48]"/>
                     <ArmDrop name="raise_blue"/>
                     <DriveStraight name="into_bin_blue" distance="[0.18]"/>
                     <Open name="release_blue"/>

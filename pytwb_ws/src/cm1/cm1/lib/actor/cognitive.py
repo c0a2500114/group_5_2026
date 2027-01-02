@@ -186,21 +186,38 @@ class CognitiveNetwork(SubNet):
             cv_bridge = self.get_value('cv_bridge')
             cv_image = cv_bridge.imgmsg_to_cv2(color_data, "bgr8")
             hsv_row = cv2.cvtColor(cv_image[zp:zp + 1], cv2.COLOR_BGR2HSV)
-            color_row_mask = cv2.inRange(
-                hsv_row, np.array([150, 70, 0]), np.array([180, 255, 255])
-            )[0] > 0
+            # SetDetector で選択中の色（赤・緑・青）の HSV 範囲を使い、腕の映り込みを除外する。
+            # 検出器が未設定（コーラ缶など）の場合は従来の赤範囲にフォールバックする。
+            det_name = getattr(self.detector, '__name__', '') if self.detector is not None else ''
+            color_key = det_name[2:] if det_name.startswith('d_') else None
+            det_mod = sys.modules.get(getattr(self.detector, '__module__', '')) if self.detector is not None else None
+            box_hsv = getattr(det_mod, 'BOX_HSV', None)
+            in_range_wrap = getattr(det_mod, 'inRangeWrap', None)
+            if color_key and box_hsv and color_key in box_hsv and in_range_wrap:
+                lower, upper = (np.array(v) for v in box_hsv[color_key])
+                color_row_mask = in_range_wrap(hsv_row, lower, upper)[0] > 0
+            else:
+                color_row_mask = cv2.inRange(
+                    hsv_row, np.array([150, 70, 0]), np.array([180, 255, 255])
+                )[0] > 0
         except Exception:
             color_row_mask = None
 
-        min_index = 600
-        max_index = 0
+        min_index = len(det_line)
+        max_index = -1
         for i, v in enumerate(det_line):
             if v > 300: continue
             if color_row_mask is not None and i < len(color_row_mask) and not color_row_mask[i]:
                 continue
             if i < min_index: min_index = i
             if i > max_index: max_index = i
-        index = int((min_index + max_index) / 2)
+        if min_index <= max_index:
+            index = int((min_index + max_index) / 2)
+        elif center:
+            # 深度条件を満たす色画素が見つからない場合は、色検出の重心列にフォールバックする。
+            index = int(center[0])
+        else:
+            index = len(det_line) // 2
         if distance < 0.1:
             if assumed > 0:
                 distance = assumed
@@ -359,7 +376,7 @@ class CognitiveNetwork(SubNet):
                         break
                 except TypeError:
                     return False
-        if ret[0] < 0: return None
+        if ret is None or ret[0] < 0: return None
         return ret
     
     @actor
